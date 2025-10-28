@@ -5,5 +5,5 @@ export interface HelloWorldSampleProps {
 }
 
 export function HelloWorldSample({ sampleText }: HelloWorldSampleProps): ReactElement {
-    return <div className="widget-hello-world">Hello {sampleText}</div>;
+    return <div className="widget-hello-world"> Hello {sampleText} </div>;
 }
