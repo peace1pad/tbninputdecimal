@@ -1,4 +1,4 @@
-import { ReactElement, createElement, useEffect, useState } from "react";
+import { ReactElement, createElement, useEffect, useRef, useState } from "react";
 import { HelloWorldSample } from "./components/HelloWorldSample";
 
 import { TbnInputDecimalContainerProps } from "../typings/TbnInputDecimalProps";
@@ -11,16 +11,22 @@ export function TbnInputDecimal({
 }: TbnInputDecimalContainerProps): ReactElement {
     const [displayValue, setDisplayValue] = useState("");
     const [isFocused, setIsFocused] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     // Format number with thousand separators and decimal places
     const formatNumber = (bigvalue: Big | undefined): string => {
-        if (bigvalue === undefined) {
-            return "";
-        }
+        if (bigvalue === undefined) { return ""; }
         const stringValue = bigvalue.toFixed(decimalPlaces);
         const [integerPart, decimalPart] = stringValue.split(".");
         const withThousandSeparators = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         return decimalPart ? `${withThousandSeparators}.${decimalPart}` : withThousandSeparators;
+    };
+
+    // Calculate cursor position after formatting
+    const calculateCursorPosition = (oldValue: string, newValue: string, oldCursorPos: number): number => {
+        const commasBefore = (oldValue.slice(0, oldCursorPos).match(/,/g) || []).length;
+        const commasAfter = (newValue.slice(0, oldCursorPos).match(/,/g) || []).length;
+        return oldCursorPos + (commasAfter - commasBefore);
     };
 
     // Sync with Mendix attribute value
@@ -37,12 +43,22 @@ export function TbnInputDecimal({
     // Handle input changes
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = event.target.value;
+        const cursorPos = event.target.selectionStart || 0;
         const unformatted = newValue.replace(/,/g, ""); // Remove thousand separators
         
         // Validate: numbers, decimal point only
         const regex = new RegExp(`^\\d*(\\.\\d{0,${decimalPlaces}})?$`);
         if (unformatted === "" || unformatted === "." || regex.test(unformatted)) {
+            const oldValue = displayValue;
             setDisplayValue(newValue);
+
+            // Restore cursor position
+            const newCursorPos = calculateCursorPosition(oldValue, newValue, cursorPos);
+            requestAnimationFrame(() => {
+                if (inputRef.current) {
+                    inputRef.current.setSelectionRange(newCursorPos, newCursorPos);
+                }
+            });
 
             if (unformatted === "" || unformatted === ".") {
                 decimalAttribute.setValue(undefined);
