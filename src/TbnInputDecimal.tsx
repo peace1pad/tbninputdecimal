@@ -7,7 +7,7 @@ import "./ui/TbnInputDecimal.css";
 import Big from "big.js";
 
 export function TbnInputDecimal({
-    sampleText, decimalAttribute, decimalPlaces, label, onChangeAction
+    sampleText, decimalAttribute, decimalPlaces, label, onChangeAction, class: className
 }: TbnInputDecimalContainerProps): ReactElement {
     const [displayValue, setDisplayValue] = useState("");
     const [isFocused, setIsFocused] = useState(false);
@@ -47,7 +47,7 @@ export function TbnInputDecimal({
         const unformatted = newValue.replace(/,/g, ""); // Remove thousand separators
         
         // Validate: numbers, decimal point only
-        const regex = new RegExp(`^\\d*(\\.\\d{0,${decimalPlaces}})?$`);
+        const regex = new RegExp(`^\\-?\\d*(\\.\\d{0,${decimalPlaces}})?$`);
         if (unformatted === "" || unformatted === "." || regex.test(unformatted)) {
             const oldValue = displayValue;
             setDisplayValue(newValue);
@@ -90,8 +90,9 @@ export function TbnInputDecimal({
     const hasError = validationFeedback !== undefined;
 
     return (
-        <div>
-            {label && <label>{label}</label>}<HelloWorldSample sampleText={sampleText}/>
+        <div className={`tbn-input-decimal ${className || ""} ${hasError ? "has-error" : ""}`}>
+            {label && <label className="tbn-input-decimal-label">{label}</label>}
+            <HelloWorldSample sampleText={sampleText}/>
             <input
                 ref={inputRef}
                 type="text"
@@ -99,6 +100,7 @@ export function TbnInputDecimal({
                 onChange={handleChange}
                 onBlur={handleBlur}
                 onFocus={handleFocus}
+                className="tbn-input-decimal-input"
                 disabled={decimalAttribute?.readOnly}
             />
             {hasError && (
