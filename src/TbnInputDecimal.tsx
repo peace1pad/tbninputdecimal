@@ -85,10 +85,15 @@ export function TbnInputDecimal({
         setIsFocused(true);
     };
 
+    // Get validation from Mendix
+    const validationFeedback = decimalAttribute?.validation;
+    const hasError = validationFeedback !== undefined;
+
     return (
         <div>
             {label && <label>{label}</label>}<HelloWorldSample sampleText={sampleText}/>
             <input
+                ref={inputRef}
                 type="text"
                 value={displayValue}
                 onChange={handleChange}
@@ -96,6 +101,11 @@ export function TbnInputDecimal({
                 onFocus={handleFocus}
                 disabled={decimalAttribute?.readOnly}
             />
+            {hasError && (
+                <div className="alert alert-danger mx-validation-message" role="alert">
+                    {validationFeedback}
+                </div>
+            )}
         </div>
     );
 }
