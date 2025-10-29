@@ -7,7 +7,7 @@ import "./ui/TbnInputDecimal.css";
 import Big from "big.js";
 
 export function TbnInputDecimal({
-    sampleText, decimalAttribute, decimalPlaces, label
+    sampleText, decimalAttribute, decimalPlaces, label, onChangeAction
 }: TbnInputDecimalContainerProps): ReactElement {
     const [displayValue, setDisplayValue] = useState("");
     const [isFocused, setIsFocused] = useState(false);
@@ -62,10 +62,16 @@ export function TbnInputDecimal({
 
             if (unformatted === "" || unformatted === ".") {
                 decimalAttribute.setValue(undefined);
+                if (onChangeAction?.execute) {
+                    onChangeAction.execute();
+                }
             } else {
                 const numValue = parseFloat(unformatted);
                 if (!isNaN(numValue)) {
                     decimalAttribute.setValue(new Big(numValue));
+                    if (onChangeAction?.execute) {
+                        onChangeAction.execute();
+                    }
                 }
             }
         }
